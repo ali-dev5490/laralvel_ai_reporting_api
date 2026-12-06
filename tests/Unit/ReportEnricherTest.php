@@ -72,3 +72,61 @@ it('computes kpi totals from aggregate aliases', function () {
         ->and($out['totals']['kpi']['aov'])->toBe(250.0)
         ->and($out['chart']['kpis'])->not->toBeEmpty();
 });
+
+it('fills review ratings for stars 1 through 5 without revenue columns', function () {
+    $enricher = new ReportEnricher;
+    $payload = [
+        'rows' => [
+            ['rating' => 3, 'value' => 40],
+            ['rating' => 5, 'value' => 120],
+        ],
+        'totals' => [],
+        'columns' => [],
+        'chart' => ['type' => 'bar'],
+    ];
+    $spec = ['title' => 'Review ratings', 'chart_type' => 'bar'];
+
+    $out = $enricher->enrich($payload, $spec, []);
+
+    expect($out['rows'])->toHaveCount(5)
+        ->and($out['rows'][0]['review_count'])->toBe(0)
+        ->and($out['rows'][2]['review_count'])->toBe(40)
+        ->and($out['totals']['kpi']['average_rating'])->toBeGreaterThan(3.5)
+        ->and(collect($out['columns'])->pluck('label')->all())->toContain('Reviews');
+});
+
+it('enables dual axis for refunds multi-line charts', function () {
+    $enricher = new ReportEnricher;
+    $payload = [
+        'rows' => [
+            ['month_label' => 'Jan 2025', 'revenue' => 90000, 'refunds' => 12],
+        ],
+        'totals' => [],
+        'columns' => [],
+        'chart' => ['type' => 'multi_line', 'series' => ['revenue', 'refunds']],
+    ];
+    $spec = ['title' => 'Refunds trend', 'chart_type' => 'multi_line', 'series' => ['revenue', 'refunds']];
+
+    $out = $enricher->enrich($payload, $spec, []);
+
+    expect($out['chart']['dual_axis'])->toBeTrue();
+});
+
+it('flags critical inventory rows below reorder level', function () {
+    $enricher = new ReportEnricher;
+    $payload = [
+        'rows' => [
+            ['product_name' => 'A', 'quantity' => 4, 'reorder_level' => 30],
+            ['product_name' => 'B', 'quantity' => 40, 'reorder_level' => 30],
+        ],
+        'totals' => [],
+        'columns' => [],
+        'chart' => ['type' => 'grouped_bar', 'inventory_critical' => true, 'series' => ['quantity', 'reorder_level']],
+    ];
+    $spec = ['title' => 'Inventory alerts', 'chart_type' => 'grouped_bar', 'inventory_critical' => true];
+
+    $out = $enricher->enrich($payload, $spec, []);
+
+    expect($out['rows'][0]['is_critical'])->toBeTrue()
+        ->and($out['rows'][1]['is_critical'])->toBeFalse();
+});

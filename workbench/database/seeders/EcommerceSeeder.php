@@ -61,10 +61,31 @@ class EcommerceSeeder extends Seeder
             ]);
         }
 
-        $customerId = DB::table('customers')->insertGetId([
-            'name' => 'Ayesha Khan', 'email' => 'ayesha@shop.test', 'password' => 'hash', 'customer_type' => 'returning',
-            'created_at' => now()->subMonths(14), 'updated_at' => now(),
-        ]);
+        $customerProfiles = [
+            ['name' => 'Ayesha Khan', 'email' => 'ayesha@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Hassan Ali', 'email' => 'hassan@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Fatima Noor', 'email' => 'fatima@shop.test', 'customer_type' => 'new'],
+            ['name' => 'Omar Siddiqui', 'email' => 'omar@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Zainab Malik', 'email' => 'zainab@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Bilal Ahmed', 'email' => 'bilal@shop.test', 'customer_type' => 'new'],
+            ['name' => 'Sana Iqbal', 'email' => 'sana@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Usman Raza', 'email' => 'usman@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Maryam Shah', 'email' => 'maryam@shop.test', 'customer_type' => 'new'],
+            ['name' => 'Imran Qureshi', 'email' => 'imran@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Hira Tariq', 'email' => 'hira@shop.test', 'customer_type' => 'returning'],
+            ['name' => 'Danish Rafiq', 'email' => 'danish@shop.test', 'customer_type' => 'new'],
+        ];
+        $customerIds = [];
+        foreach ($customerProfiles as $index => $profile) {
+            $customerIds[$profile['name']] = DB::table('customers')->insertGetId([
+                'name' => $profile['name'],
+                'email' => $profile['email'],
+                'password' => 'hash',
+                'customer_type' => $profile['customer_type'],
+                'created_at' => now()->subMonths(max(1, 14 - $index)),
+                'updated_at' => now(),
+            ]);
+        }
 
         $start = Carbon::now()->subMonths($months)->startOfMonth();
         $end = Carbon::now();
@@ -80,13 +101,14 @@ class EcommerceSeeder extends Seeder
                 $total = (int) round(random_int(2800, 38000) * $monthFactor * $weekendBoost * $growth);
                 $city = [$karachi, $lahore, $dubai][array_rand([$karachi, $lahore, $dubai])];
                 $country = $city === $dubai ? 'ae' : 'pk';
+                $buyer = $customerProfiles[array_rand($customerProfiles)];
                 $oid = DB::table('orders')->insertGetId([
-                    'customer_id' => $customerId,
+                    'customer_id' => $customerIds[$buyer['name']],
                     'city_id' => $city,
                     'total' => $total,
                     'status' => ['completed', 'processing', 'refunded'][array_rand(['completed', 'processing', 'refunded'])],
                     'country_code' => $country,
-                    'customer_name' => 'Ayesha Khan',
+                    'customer_name' => $buyer['name'],
                     'placed_on' => $placed->toDateString(),
                     'week_label' => $placed->format('o-\\WW'),
                     'month_label' => $placed->format('M Y'),
@@ -150,12 +172,27 @@ class EcommerceSeeder extends Seeder
             }
         }
 
-        foreach (['2024-11', '2024-12', '2025-01', '2025-02', '2025-03', '2025-04'] as $m) {
+        $refundCursor = $start->copy()->startOfMonth();
+        while ($refundCursor <= $end) {
             DB::table('rpt_refunds')->insert([
-                'month_label' => Carbon::createFromFormat('Y-m', $m)->format('M Y'),
-                'count' => random_int(4, 28),
+                'month_label' => $refundCursor->format('M Y'),
+                'count' => random_int(8, 52),
             ]);
+            $refundCursor->addMonth();
         }
+
+        DB::table('rpt_customer_ltv')->insert([
+            ['customer_name' => 'Ayesha Khan', 'order_count' => 412, 'lifetime_value' => 9840000],
+            ['customer_name' => 'Hassan Ali', 'order_count' => 368, 'lifetime_value' => 8625000],
+            ['customer_name' => 'Omar Siddiqui', 'order_count' => 341, 'lifetime_value' => 7912000],
+            ['customer_name' => 'Zainab Malik', 'order_count' => 298, 'lifetime_value' => 6740000],
+            ['customer_name' => 'Sana Iqbal', 'order_count' => 276, 'lifetime_value' => 6185000],
+            ['customer_name' => 'Imran Qureshi', 'order_count' => 254, 'lifetime_value' => 5520000],
+            ['customer_name' => 'Usman Raza', 'order_count' => 228, 'lifetime_value' => 4985000],
+            ['customer_name' => 'Fatima Noor', 'order_count' => 196, 'lifetime_value' => 4210000],
+            ['customer_name' => 'Maryam Shah', 'order_count' => 172, 'lifetime_value' => 3655000],
+            ['customer_name' => 'Bilal Ahmed', 'order_count' => 148, 'lifetime_value' => 3120000],
+        ]);
 
         DB::table('rpt_coupons')->insert([
             ['coupon_code' => 'EID25', 'discount_amount' => 88000],
@@ -164,9 +201,16 @@ class EcommerceSeeder extends Seeder
         ]);
 
         DB::table('inventory_levels')->insert([
-            ['product_name' => 'Wireless Earbuds', 'quantity' => 12, 'stock_value' => 108000],
-            ['product_name' => 'Linen Shirt', 'quantity' => 4, 'stock_value' => 18000],
-            ['product_name' => 'Skincare Kit', 'quantity' => 9, 'stock_value' => 54000],
+            ['product_name' => 'Linen Shirt', 'quantity' => 3, 'reorder_level' => 35, 'stock_value' => 13497],
+            ['product_name' => 'Wireless Earbuds', 'quantity' => 5, 'reorder_level' => 42, 'stock_value' => 44995],
+            ['product_name' => 'Cookbook Bundle', 'quantity' => 6, 'reorder_level' => 30, 'stock_value' => 14994],
+            ['product_name' => 'Ceramic Mug Set', 'quantity' => 7, 'reorder_level' => 28, 'stock_value' => 20993],
+            ['product_name' => 'Skincare Kit', 'quantity' => 9, 'reorder_level' => 32, 'stock_value' => 53991],
+            ['product_name' => 'Organic Pantry Box', 'quantity' => 11, 'reorder_level' => 26, 'stock_value' => 38489],
+            ['product_name' => 'Smart Watch', 'quantity' => 14, 'reorder_level' => 38, 'stock_value' => 223986],
+            ['product_name' => 'Running Shoes', 'quantity' => 16, 'reorder_level' => 36, 'stock_value' => 191984],
+            ['product_name' => 'Yoga Mat Pro', 'quantity' => 18, 'reorder_level' => 34, 'stock_value' => 62982],
+            ['product_name' => 'Espresso Grinder', 'quantity' => 21, 'reorder_level' => 24, 'stock_value' => 251979],
         ]);
 
         DB::table('rpt_payment_mix')->insert([
@@ -185,8 +229,14 @@ class EcommerceSeeder extends Seeder
             ['funnel_step' => 'completed', 'count' => $orderCount],
         ]);
 
-        foreach ($products as $pid) {
-            DB::table('product_reviews')->insert(['product_id' => $pid, 'rating' => random_int(3, 5)]);
+        $reviewDistribution = [1 => 24, 2 => 41, 3 => 118, 4 => 256, 5 => 312];
+        foreach ($reviewDistribution as $rating => $count) {
+            for ($r = 0; $r < $count; $r++) {
+                DB::table('product_reviews')->insert([
+                    'product_id' => $products[array_rand($products)],
+                    'rating' => $rating,
+                ]);
+            }
         }
 
         DB::table('rpt_shipping')->insert([

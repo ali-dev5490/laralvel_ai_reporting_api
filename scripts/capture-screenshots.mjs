@@ -63,9 +63,15 @@ const pages = [
   ['09-dark-hero.png', '/reports/sales-overview?theme=dark'],
 ];
 
+const onlyPrefixes = process.env.ONLY_SCREENSHOTS?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
+const pageList =
+  onlyPrefixes.length > 0
+    ? pages.filter(([file]) => onlyPrefixes.some((prefix) => file.startsWith(prefix)))
+    : pages;
+
 const browser = await chromium.launch();
 const isReport = (file) => /^1\d-/.test(file) || /^2\d-/.test(file) || /^3[0-2]-/.test(file);
-for (const [file, route] of pages) {
+for (const [file, route] of pageList) {
   const themes = isReport(file) ? ['light', 'dark'] : ['light'];
   for (const theme of themes) {
     const themeSuffix = theme === 'dark' ? '-dark' : '';

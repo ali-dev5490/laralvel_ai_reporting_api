@@ -91,8 +91,8 @@ final class FakeAiReportCatalog
             ),
             self::def(
                 ['lifetime value', 'top customers'],
-                '{ customers: ordersAggregate(metric: "sum", column: "total", groupBy: ["customer_name"]) { group metrics } }',
-                ['title' => 'Top customers', 'chart_type' => 'table', 'rows_field' => 'customers', 'metrics' => ['revenue']],
+                '{ leaders: rptCustomerLtv(limit: 10, orderBy: "{\"lifetime_value\":\"desc\"}") { customer_name order_count lifetime_value } }',
+                ['title' => 'Top customers', 'chart_type' => 'horizontal_bar', 'rows_field' => 'leaders', 'x' => 'customer_name', 'y' => 'lifetime_value', 'metrics' => ['lifetime_value', 'order_count'], 'dimensions' => ['customer_name']],
                 'Customer LTV ranking.'
             ),
             self::def(
@@ -122,7 +122,7 @@ final class FakeAiReportCatalog
             self::def(
                 ['refund', 'returns'],
                 '{ trend: ordersAggregate(metric: "sum", column: "total", groupBy: ["month_label"]) { group metrics } refundsTrend: rptRefunds(limit: 24) { month_label count } }',
-                ['title' => 'Refunds trend', 'chart_type' => 'multi_line', 'rows_field' => 'trend', 'x' => 'month_label', 'y' => 'revenue', 'metrics' => ['revenue', 'refunds'], 'series' => ['revenue', 'refunds']],
+                ['title' => 'Refunds trend', 'chart_type' => 'multi_line', 'rows_field' => 'trend', 'x' => 'month_label', 'y' => 'revenue', 'metrics' => ['revenue', 'refunds'], 'series' => ['revenue', 'refunds'], 'dual_axis' => true],
                 'Revenue and refunds by month.'
             ),
             self::def(
@@ -133,9 +133,9 @@ final class FakeAiReportCatalog
             ),
             self::def(
                 ['low stock', 'inventory'],
-                '{ stock: inventoryLevels(limit: 10, orderBy: "{\"quantity\":\"asc\"}") { product_name quantity stock_value } }',
-                ['title' => 'Inventory alerts', 'chart_type' => 'table', 'rows_field' => 'stock'],
-                'Low stock table.'
+                '{ stock: inventoryLevels(limit: 12, orderBy: "{\"quantity\":\"asc\"}") { product_name quantity reorder_level stock_value } }',
+                ['title' => 'Inventory alerts', 'chart_type' => 'grouped_bar', 'rows_field' => 'stock', 'x' => 'product_name', 'y' => 'quantity', 'metrics' => ['quantity', 'reorder_level', 'stock_value'], 'series' => ['quantity', 'reorder_level'], 'inventory_critical' => true],
+                'Low stock quantity vs reorder thresholds.'
             ),
             self::def(
                 ['abandoned cart', 'funnel'],
@@ -145,9 +145,9 @@ final class FakeAiReportCatalog
             ),
             self::def(
                 ['reviews', 'ratings'],
-                '{ ratings: productReviewsAggregate(metric: "count", column: "id", groupBy: ["rating"]) { group metrics } }',
-                ['title' => 'Review ratings', 'chart_type' => 'bar', 'rows_field' => 'ratings', 'x' => 'rating', 'y' => 'order_count'],
-                'Rating distribution.'
+                '{ ratings: productReviews(limit: 1000) { rating } }',
+                ['title' => 'Review ratings', 'chart_type' => 'bar', 'rows_field' => 'ratings', 'x' => 'rating_label', 'y' => 'review_count', 'metrics' => ['review_count'], 'dimensions' => ['rating', 'rating_label']],
+                'Star rating distribution and average score.'
             ),
             self::def(
                 ['shipping', 'delivery'],
