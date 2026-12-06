@@ -37,6 +37,7 @@ final class ProtectedDataPolicy
         '/api_key/i',
         '/private_key/i',
         '/access_token/i',
+        '/api_token/i',
         '/refresh_token/i',
         '/otp/i',
         '/two_factor/i',
@@ -45,6 +46,8 @@ final class ProtectedDataPolicy
         '/ssn/i',
         '/passport/i',
         '/national_id/i',
+        '/tax_id/i',
+        '/nin/i',
         '/card_number/i',
         '/^pan$/i',
         '/cvv/i',
@@ -112,12 +115,36 @@ final class ProtectedDataPolicy
 
     public function filterOutputValue(mixed $value, string $context = ''): mixed
     {
+        if ($context !== '' && $this->isColumnBlocked($context)) {
+            $this->logRedaction('protected_column', $context);
+
+            return '[REDACTED:PROTECTED_COLUMN]';
+        }
+
         if ($value === null || is_bool($value) || is_int($value) || is_float($value)) {
             return $value;
         }
 
         if (! is_string($value)) {
             return $value;
+        }
+
+        if ($this->looksLikeNationalId($value)) {
+            $this->logRedaction('national_id', $context);
+
+            return '[REDACTED:NATIONAL_ID]';
+        }
+
+        if ($this->looksLikeCvv($value, $context)) {
+            $this->logRedaction('cvv', $context);
+
+            return '[REDACTED:CVV]';
+        }
+
+        if ($this->looksLikeIban($value)) {
+            $this->logRedaction('iban', $context);
+
+            return '[REDACTED:IBAN]';
         }
 
         if ($this->looksLikeBcryptOrArgon($value)) {
@@ -229,6 +256,31 @@ final class ProtectedDataPolicy
         }
 
         return $sum % 10 === 0;
+    }
+
+    public function looksLikeCvv(string $value, string $context = ''): bool
+    {
+        if ($context !== '' && preg_match('/cvv|cvc|security_code/i', $context)) {
+            return (bool) preg_match('/^\d{3,4}$/', trim($value));
+        }
+
+        return (bool) preg_match('/^\d{3,4}$/', trim($value)) && preg_match('/cvv|cvc|security/i', $context);
+    }
+
+    public function looksLikeNationalId(string $value): bool
+    {
+        if (preg_match('/^\d{5}-\d{7}-\d$/', $value)) {
+            return true;
+        }
+
+        return (bool) preg_match('/^\d{3}-\d{2}-\d{4}$/', $value);
+    }
+
+    public function looksLikeIban(string $value): bool
+    {
+        $normalized = strtoupper(preg_replace('/\s+/', '', $value) ?? '');
+
+        return (bool) preg_match('/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/', $normalized);
     }
 
     /** @return list<string> */

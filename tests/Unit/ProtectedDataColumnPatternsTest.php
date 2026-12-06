@@ -13,6 +13,7 @@ dataset('blocked-columns', [
     'stripe_secret',
     'private_key',
     'access_token',
+    'api_token',
     'refresh_token',
     'otp_code',
     'two_factor_secret',
