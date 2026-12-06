@@ -60,8 +60,8 @@ class SchemaScanner
                 }
                 $columns[$colName] = new ColumnDefinition(
                     name: $colName,
-                    type: (string) ($column['type_name'] ?? $column['type'] ?? 'string'),
-                    nullable: (bool) ($column['nullable'] ?? true),
+                    type: (string) $column['type_name'],
+                    nullable: (bool) $column['nullable'],
                     description: $columnDescriptions[$tableName][$colName] ?? null,
                 );
             }
