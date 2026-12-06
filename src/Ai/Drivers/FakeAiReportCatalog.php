@@ -32,7 +32,7 @@ final class FakeAiReportCatalog
             self::def(
                 ['sales overview', 'kpi dashboard'],
                 '{ revenueTotal: ordersAggregate(metric: "sum", column: "total", groupBy: []) { group metrics } orderCount: ordersAggregate(metric: "count", column: "id", groupBy: []) { group metrics } trend: ordersAggregate(metric: "sum", column: "total", groupBy: ["placed_on"]) { group metrics } ordersTrend: ordersAggregate(metric: "count", column: "id", groupBy: ["placed_on"]) { group metrics } }',
-                ['title' => 'Sales overview', 'chart_type' => 'kpi', 'rows_field' => 'trend', 'x' => 'placed_on', 'y' => 'revenue', 'metrics' => ['revenue']],
+                ['title' => 'Sales overview', 'chart_type' => 'kpi', 'rows_field' => 'trend', 'x' => 'placed_on', 'y' => 'revenue', 'metrics' => ['revenue', 'order_count'], 'series' => ['revenue', 'order_count'], 'secondary_axis' => 'order_count'],
                 'Executive KPI snapshot with period-over-period deltas.'
             ),
             self::def(

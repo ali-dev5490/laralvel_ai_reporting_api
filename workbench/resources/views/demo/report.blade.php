@@ -151,6 +151,33 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
   } else if (chartType === 'combo') {
     datasets.push({ type: 'bar', label: 'Revenue', data: rows.map(r => Number(r[chart.y] || 0)), backgroundColor: palette[0] + 'cc', borderRadius: 8, yAxisID: 'y' });
     datasets.push({ type: 'line', label: 'Orders', data: rows.map(r => Number(r[chart.secondary_axis] || 0)), borderColor: palette[1], backgroundColor: palette[1] + '55', tension: .35, fill: false, yAxisID: 'y1' });
+  } else if (chartType === 'kpi' && rows.some(r => r.order_count != null)) {
+    const sec = chart.secondary_axis || 'order_count';
+    datasets.push({
+      type: 'line',
+      label: labelMap[chart.y] || 'Revenue',
+      data: rows.map(r => Number(r[chart.y] || r.revenue || 0)),
+      borderColor: palette[0],
+      backgroundColor: palette[0] + '22',
+      fill: true,
+      tension: .35,
+      borderWidth: 2.5,
+      pointRadius: 0,
+      yAxisID: 'y',
+    });
+    datasets.push({
+      type: 'line',
+      label: labelMap[sec] || 'Orders',
+      data: rows.map(r => Number(r[sec] || 0)),
+      borderColor: palette[1],
+      backgroundColor: 'transparent',
+      borderDash: [6, 4],
+      tension: .35,
+      borderWidth: 2,
+      pointRadius: 2,
+      fill: false,
+      yAxisID: 'y1',
+    });
   } else if (chartType === 'donut' || chartType === 'pie') {
     datasets.push({ data: rows.map(r => Number(r[yKey] || r.count || r.line_total || r.revenue || 0)), backgroundColor: rows.map((_, i) => palette[i % palette.length]), borderWidth: 0 });
   } else {
@@ -175,7 +202,7 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
       maintainAspectRatio: true,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { display: ['donut','pie','multi_line','combo','stacked_bar','grouped_bar'].includes(chartType), labels: { color: tick, usePointStyle: true, padding: 16 } },
+        legend: { display: ['donut','pie','multi_line','combo','stacked_bar','grouped_bar','kpi'].includes(chartType), labels: { color: tick, usePointStyle: true, padding: 16 } },
         tooltip: { callbacks: { label: (ctx) => {
           const key = ctx.dataset.label?.toLowerCase() || '';
           const v = ctx.parsed.y ?? ctx.parsed;
@@ -185,7 +212,7 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
       scales: chartType === 'donut' || chartType === 'pie' ? {} : {
         x: { ticks: { color: tick, maxRotation: 45 }, grid: { color: grid } },
         y: { beginAtZero: true, ticks: { color: tick, callback: v => moneyKeys.includes(yKey) ? fmtMoney(v) : Number(v).toLocaleString() }, grid: { color: grid } },
-        ...(chartType === 'combo' ? { y1: { position: 'right', beginAtZero: true, ticks: { color: tick }, grid: { drawOnChartArea: false } } } : {}),
+        ...((chartType === 'combo' || (chartType === 'kpi' && rows.some(r => r.order_count != null))) ? { y1: { position: 'right', beginAtZero: true, ticks: { color: tick, callback: v => Number(v).toLocaleString() }, grid: { drawOnChartArea: false } } } : {}),
       },
     },
   });
@@ -195,8 +222,10 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
     const grad = ctx.createLinearGradient(0, 0, 0, 260);
     grad.addColorStop(0, palette[0] + '55');
     grad.addColorStop(1, palette[0] + '05');
-    chartInstance.data.datasets[0].backgroundColor = grad;
-    chartInstance.update();
+    if (chartInstance.data.datasets[0]) {
+      chartInstance.data.datasets[0].backgroundColor = grad;
+      chartInstance.update();
+    }
   }
 }
 </script>
