@@ -17,8 +17,8 @@
       </div>
       <span class="text-xs rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-200 px-3 py-1">{{ $chart['type'] ?? 'table' }}</span>
     </div>
-    @if(($chart['type'] ?? '') === 'kpi')
-      <div class="grid md:grid-cols-4 gap-4 mb-6">
+    @if(!empty($chart['kpis'] ?? []))
+      <div class="grid md:grid-cols-{{ min(4, max(1, count($chart['kpis'] ?? []))) }} gap-4 mb-6">
         @foreach(($chart['kpis'] ?? []) as $kpiDef)
         @php($key = $kpiDef['key'] ?? 'revenue')
         @php($val = $kpi[$key] ?? ($payload['totals'][$key] ?? 0))
@@ -28,6 +28,7 @@
           <p class="text-2xl font-bold mt-1">
             @if($fmt === 'currency') ₨{{ number_format((float)$val) }}
             @elseif($fmt === 'percent') {{ number_format((float)$val, 1) }}%
+            @elseif($fmt === 'stars') {{ number_format((float)$val, 1) }} ★
             @else {{ number_format((float)$val) }}
             @endif
           </p>
@@ -53,8 +54,10 @@
           <tr class="border-t">@foreach($payload['columns'] ?? [] as $c)
             @php($cell = data_get($row, $c['key']))
             <td class="px-3 py-2">
-              @if(in_array($c['key'], ['revenue','total','line_total','discount_amount','stock_value','aov'], true) && is_numeric($cell))
+              @if(in_array($c['key'], ['revenue','total','line_total','discount_amount','stock_value','aov','lifetime_value'], true) && is_numeric($cell))
                 ₨{{ number_format((float) $cell) }}
+              @elseif($c['key'] === 'review_count' && is_numeric($cell))
+                {{ number_format((int) $cell) }}
               @elseif($c['key'] === 'retention_pct')
                 {{ $cell }}%
               @else
@@ -82,10 +85,14 @@ const isDark = document.documentElement.classList.contains('dark');
 const grid = isDark ? 'rgba(148,163,184,.15)' : 'rgba(100,116,139,.2)';
 const tick = isDark ? '#cbd5e1' : '#475569';
 const fmtMoney = (n) => '₨' + Number(n).toLocaleString('en-PK');
-const labelMap = {revenue:'Revenue',order_count:'Orders',refunds:'Refunds',completed:'Completed',processing:'Processing',refunded:'Refunded'};
-const xKey = chart.x || (chart.dimensions?.[0]) || Object.keys(rows[0] || {id:1})[0];
+const labelMap = {revenue:'Revenue',order_count:'Orders',refunds:'Refunds',completed:'Completed',processing:'Processing',refunded:'Refunded',quantity:'On hand',reorder_level:'Reorder at',lifetime_value:'LTV',review_count:'Reviews'};
+const ratingColors = ['#ef4444','#f97316','#eab308','#84cc16','#22c55e'];
+const labelField = chart.x || chart.dimensions?.[0] || 'month_label';
+const displayRows = chartType === 'horizontal_bar' ? [...rows].reverse() : rows;
+const xKey = labelField;
 const yKey = chart.y || chart.metrics?.[0] || 'total';
 const moneyKeys = ['revenue','line_total','discount_amount','stock_value','total'];
+const labelFor = (r, i) => r[labelField] ?? r.product_name ?? r.customer_name ?? r.rating_label ?? r.month_label ?? String(i);
 
 if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
   const xs = [...new Set(rows.map(r => r.month_offset))].sort((a,b)=>a-b);
@@ -128,25 +135,49 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
   });
 } else if (document.getElementById('chartCanvas')) {
   const canvas = document.getElementById('chartCanvas');
-  const labels = rows.map(r => r[xKey] ?? '');
+  let labels = displayRows.map(labelFor);
+  const rowSource = displayRows;
+  if (chartType === 'multi_line' && displayRows[0]?.month_label) {
+    labels = displayRows.map(r => r.month_label);
+  } else if (chartType === 'grouped_bar' && displayRows[0]?.product_name) {
+    labels = displayRows.map(r => r.product_name);
+  } else if (chartType === 'horizontal_bar' && displayRows[0]?.customer_name) {
+    labels = displayRows.map(r => r.customer_name);
+  } else if (chart.rating_scale) {
+    labels = displayRows.map(r => r.rating_label || `${r.rating} ★`);
+  }
   let datasets = [];
-  const mapType = {line:'line',multi_line:'line',area:'line',bar:'bar',stacked_bar:'bar',grouped_bar:'bar',donut:'doughnut',pie:'pie',combo:'bar',table:'bar',kpi:'line'}[chartType] || 'bar';
+  const mapType = {line:'line',multi_line:'line',area:'line',bar:'bar',stacked_bar:'bar',grouped_bar:'bar',horizontal_bar:'bar',donut:'doughnut',pie:'pie',combo:'bar',table:'bar',kpi:'line'}[chartType] || 'bar';
   const seriesList = chart.series_metrics || chart.series || chart.metrics || [];
   if ((chartType === 'multi_line' || chartType === 'stacked_bar' || chartType === 'grouped_bar') && seriesList.length) {
     seriesList.forEach((s, i) => {
       const color = palette[i % palette.length];
+      const qtyColors = chart.inventory_critical && s === 'quantity'
+        ? rowSource.map(r => r.is_critical ? '#ef4444' : palette[2])
+        : undefined;
+      const reorderColors = chart.inventory_critical && s === 'reorder_level'
+        ? rowSource.map(() => '#94a3b8')
+        : undefined;
       datasets.push({
         label: labelMap[s] || s,
-        data: rows.map(r => Number(r[s] || 0)),
+        data: rowSource.map(r => Number(r[s] || 0)),
         borderColor: color,
-        backgroundColor: chartType === 'stacked_bar' ? color : color + '33',
+        backgroundColor: qtyColors || reorderColors || (chartType === 'stacked_bar' ? color : color + (chartType === 'grouped_bar' ? 'cc' : '33')),
         tension: .35,
         fill: false,
         stack: chartType === 'stacked_bar' ? 'stack' : undefined,
         borderRadius: chartType === 'stacked_bar' || chartType === 'grouped_bar' ? 6 : 0,
-        borderWidth: chartType === 'multi_line' ? 2.5 : 1,
-        pointRadius: chartType === 'multi_line' ? 0 : undefined,
+        borderWidth: chartType === 'multi_line' ? (chart.dual_axis && i === 1 ? 3 : 2.5) : 1,
+        pointRadius: chartType === 'multi_line' ? (chart.dual_axis && i === 1 ? 4 : 0) : undefined,
+        yAxisID: chartType === 'multi_line' && chart.dual_axis && i === 1 ? 'y1' : 'y',
       });
+    });
+  } else if (chartType === 'horizontal_bar') {
+    datasets.push({
+      label: labelMap[yKey] || 'LTV',
+      data: rowSource.map(r => Number(r[yKey] || 0)),
+      backgroundColor: rowSource.map((_, i) => palette[i % palette.length] + 'dd'),
+      borderRadius: 6,
     });
   } else if (chartType === 'combo') {
     datasets.push({ type: 'bar', label: 'Revenue', data: rows.map(r => Number(r[chart.y] || 0)), backgroundColor: palette[0] + 'cc', borderRadius: 8, yAxisID: 'y' });
@@ -180,6 +211,13 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
     });
   } else if (chartType === 'donut' || chartType === 'pie') {
     datasets.push({ data: rows.map(r => Number(r[yKey] || r.count || r.line_total || r.revenue || 0)), backgroundColor: rows.map((_, i) => palette[i % palette.length]), borderWidth: 0 });
+  } else if (chartType === 'bar' && chart.rating_scale) {
+    datasets.push({
+      label: 'Reviews',
+      data: rowSource.map(r => Number(r[yKey] || r.review_count || 0)),
+      backgroundColor: rowSource.map((r, i) => ratingColors[i % ratingColors.length]),
+      borderRadius: 8,
+    });
   } else {
     const color = palette[0];
     datasets.push({
@@ -194,15 +232,17 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
     });
   }
 
+  const refundMax = Math.max(...rowSource.map(r => Number(r.refunds || 0)), 1);
   const chartInstance = new Chart(canvas, {
     type: chartType === 'combo' ? 'bar' : mapType,
     data: { labels, datasets },
     options: {
+      indexAxis: chartType === 'horizontal_bar' ? 'y' : 'x',
       responsive: true,
       maintainAspectRatio: true,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { display: ['donut','pie','multi_line','combo','stacked_bar','grouped_bar','kpi'].includes(chartType), labels: { color: tick, usePointStyle: true, padding: 16 } },
+        legend: { display: ['donut','pie','multi_line','combo','stacked_bar','grouped_bar','kpi','horizontal_bar'].includes(chartType) || (chartType === 'grouped_bar' && chart.inventory_critical), labels: { color: tick, usePointStyle: true, padding: 16 } },
         tooltip: { callbacks: { label: (ctx) => {
           const key = ctx.dataset.label?.toLowerCase() || '';
           const v = ctx.parsed.y ?? ctx.parsed;
@@ -210,9 +250,19 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
         }}},
       },
       scales: chartType === 'donut' || chartType === 'pie' ? {} : {
-        x: { ticks: { color: tick, maxRotation: 45 }, grid: { color: grid } },
-        y: { beginAtZero: true, ticks: { color: tick, callback: v => moneyKeys.includes(yKey) ? fmtMoney(v) : Number(v).toLocaleString() }, grid: { color: grid } },
-        ...((chartType === 'combo' || (chartType === 'kpi' && rows.some(r => r.order_count != null))) ? { y1: { position: 'right', beginAtZero: true, ticks: { color: tick, callback: v => Number(v).toLocaleString() }, grid: { drawOnChartArea: false } } } : {}),
+        x: {
+          type: chartType === 'horizontal_bar' ? 'linear' : 'category',
+          ticks: { color: tick, maxRotation: chartType === 'horizontal_bar' ? 0 : 45, callback: chartType === 'horizontal_bar' ? v => moneyKeys.includes(yKey) ? fmtMoney(v) : Number(v).toLocaleString() : undefined },
+          grid: { color: grid },
+          beginAtZero: chartType === 'horizontal_bar',
+        },
+        y: {
+          type: chartType === 'horizontal_bar' ? 'category' : 'linear',
+          beginAtZero: chartType !== 'horizontal_bar',
+          ticks: { color: tick, callback: chartType === 'horizontal_bar' ? undefined : v => (moneyKeys.includes(yKey) && chartType !== 'grouped_bar') ? fmtMoney(v) : Number(v).toLocaleString() },
+          grid: { color: grid },
+        },
+        ...((chartType === 'combo' || (chartType === 'kpi' && rows.some(r => r.order_count != null)) || (chartType === 'multi_line' && chart.dual_axis)) ? { y1: { position: 'right', beginAtZero: true, suggestedMax: chartType === 'multi_line' ? refundMax * 1.2 : undefined, ticks: { color: tick, callback: v => Number(v).toLocaleString() }, grid: { drawOnChartArea: false } } } : {}),
       },
     },
   });

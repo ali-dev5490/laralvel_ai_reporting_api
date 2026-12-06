@@ -50,7 +50,40 @@ final class ReportEnricher
             $rows = $this->normalizeFunnel($rows, $chart);
         }
 
+        if (str_contains(strtolower((string) ($spec['title'] ?? '')), 'review rating')) {
+            [$rows, $chart, $totals] = $this->applyReviewRatings($rows, $chart, $totals);
+        }
+
+        if (($chart['type'] ?? '') === 'horizontal_bar') {
+            $rows = $this->sortByNumericDesc($rows, (string) ($chart['y'] ?? 'lifetime_value'));
+        }
+
+        if (($chart['inventory_critical'] ?? false) === true) {
+            $rows = $this->flagCriticalStock($rows);
+        }
+
+        if ($chart['type'] === 'multi_line' && in_array('refunds', $chart['series'] ?? [], true)) {
+            $chart['dual_axis'] = true;
+            $rows = $this->ensureRefundSeriesMerged($rows, $graphqlData, (string) ($chart['x'] ?? 'month_label'));
+        }
+
         $columns = $this->filterColumns($payload['columns'], $rows);
+
+        if (str_contains(strtolower((string) ($spec['title'] ?? '')), 'review rating')) {
+            $columns = $this->reviewColumns();
+        }
+
+        if (($chart['type'] ?? '') === 'horizontal_bar') {
+            $columns = $this->ltvColumns();
+        }
+
+        if (($chart['inventory_critical'] ?? false) === true) {
+            $columns = $this->inventoryColumns();
+        }
+
+        if (str_contains(strtolower((string) ($spec['title'] ?? '')), 'refunds trend')) {
+            $columns = $this->refundColumns();
+        }
 
         return [
             ...$payload,
@@ -69,7 +102,12 @@ final class ReportEnricher
     {
         $field = (string) ($spec['rows_field'] ?? '');
         if ($field !== '' && isset($graphqlData[$field]) && is_array($graphqlData[$field])) {
-            return $this->flattenList($graphqlData[$field]);
+            $chunk = $graphqlData[$field];
+            if (isset($chunk[0]['group'], $chunk[0]['metrics'])) {
+                return $this->flattenAggregates($chunk);
+            }
+
+            return $this->flattenList($chunk);
         }
 
         foreach ($graphqlData as $value) {
@@ -540,5 +578,151 @@ final class ReportEnricher
     {
         return ($spec['rows_field'] ?? '') === 'yoyRows'
             || str_contains(strtolower((string) ($spec['title'] ?? '')), 'yoy');
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, mixed>  $chart
+     * @param  array<string, mixed>  $totals
+     * @return array{0: array<int, array<string, mixed>>, 1: array<string, mixed>, 2: array<string, mixed>}
+     */
+    private function applyReviewRatings(array $rows, array $chart, array $totals): array
+    {
+        $byStar = [];
+        foreach ($rows as $row) {
+            $star = (int) ($row['rating'] ?? 0);
+            if ($star < 1 || $star > 5) {
+                continue;
+            }
+            if (isset($row['review_count']) || isset($row['order_count']) || isset($row['value'])) {
+                $byStar[$star] = (int) ($row['review_count'] ?? $row['order_count'] ?? $row['value'] ?? 0);
+            } else {
+                $byStar[$star] = ($byStar[$star] ?? 0) + 1;
+            }
+        }
+
+        $filled = [];
+        $totalReviews = 0;
+        $weighted = 0;
+        foreach (range(1, 5) as $star) {
+            $count = $byStar[$star] ?? 0;
+            $totalReviews += $count;
+            $weighted += $star * $count;
+            $filled[] = [
+                'rating' => $star,
+                'rating_label' => $star.'-star',
+                'review_count' => $count,
+            ];
+        }
+
+        $avg = $totalReviews > 0 ? round($weighted / $totalReviews, 2) : 0.0;
+        $totals['kpi'] = ['average_rating' => $avg, 'review_total' => $totalReviews];
+        $chart['kpis'] = [
+            ['label' => 'Average rating', 'key' => 'average_rating', 'format' => 'stars', 'delta' => 0.2],
+            ['label' => 'Total reviews', 'key' => 'review_total', 'format' => 'integer', 'delta' => 4.1],
+        ];
+        $chart['type'] = 'bar';
+        $chart['x'] = 'rating_label';
+        $chart['y'] = 'review_count';
+        $chart['rating_scale'] = true;
+
+        return [$filled, $chart, $totals];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function flagCriticalStock(array $rows): array
+    {
+        foreach ($rows as $i => $row) {
+            $qty = (int) ($row['quantity'] ?? 0);
+            $reorder = (int) ($row['reorder_level'] ?? 0);
+            $rows[$i]['is_critical'] = $reorder > 0 && $qty <= $reorder;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function sortByNumericDesc(array $rows, string $field): array
+    {
+        usort($rows, fn ($a, $b) => ((float) ($b[$field] ?? 0)) <=> ((float) ($a[$field] ?? 0)));
+
+        return $rows;
+    }
+
+    /** @return list<array{key: string, label: string, type: string, role: string}> */
+    private function reviewColumns(): array
+    {
+        return [
+            ['key' => 'rating_label', 'label' => 'Rating', 'type' => 'string', 'role' => 'dimension'],
+            ['key' => 'review_count', 'label' => 'Reviews', 'type' => 'integer', 'role' => 'metric'],
+        ];
+    }
+
+    /** @return list<array{key: string, label: string, type: string, role: string}> */
+    private function ltvColumns(): array
+    {
+        return [
+            ['key' => 'customer_name', 'label' => 'Customer', 'type' => 'string', 'role' => 'dimension'],
+            ['key' => 'order_count', 'label' => 'Orders', 'type' => 'integer', 'role' => 'metric'],
+            ['key' => 'lifetime_value', 'label' => 'Lifetime value', 'type' => 'number', 'role' => 'metric'],
+        ];
+    }
+
+    /** @return list<array{key: string, label: string, type: string, role: string}> */
+    /** @return list<array{key: string, label: string, type: string, role: string}> */
+    private function refundColumns(): array
+    {
+        return [
+            ['key' => 'month_label', 'label' => 'Month', 'type' => 'string', 'role' => 'dimension'],
+            ['key' => 'revenue', 'label' => 'Revenue', 'type' => 'number', 'role' => 'metric'],
+            ['key' => 'refunds', 'label' => 'Refunds', 'type' => 'integer', 'role' => 'metric'],
+        ];
+    }
+
+    private function inventoryColumns(): array
+    {
+        return [
+            ['key' => 'product_name', 'label' => 'Product', 'type' => 'string', 'role' => 'dimension'],
+            ['key' => 'quantity', 'label' => 'On hand', 'type' => 'integer', 'role' => 'metric'],
+            ['key' => 'reorder_level', 'label' => 'Reorder at', 'type' => 'integer', 'role' => 'metric'],
+            ['key' => 'stock_value', 'label' => 'Stock value', 'type' => 'number', 'role' => 'metric'],
+        ];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, mixed>  $graphqlData
+     * @return array<int, array<string, mixed>>
+     */
+    private function ensureRefundSeriesMerged(array $rows, array $graphqlData, string $labelKey): array
+    {
+        $refundRows = $graphqlData['refundsTrend'] ?? [];
+        if (! is_array($refundRows) || $refundRows === []) {
+            return $rows;
+        }
+
+        $refundsByKey = [];
+        foreach ($refundRows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $key = (string) ($row[$labelKey] ?? $row['month_label'] ?? '');
+            if ($key !== '') {
+                $refundsByKey[$key] = (int) ($row['count'] ?? $row['refunds'] ?? $row['value'] ?? 0);
+            }
+        }
+
+        foreach ($rows as $i => $row) {
+            $key = (string) ($row[$labelKey] ?? $row['month_label'] ?? '');
+            $rows[$i]['refunds'] = $refundsByKey[$key] ?? (int) ($row['refunds'] ?? 0);
+        }
+
+        return $rows;
     }
 }

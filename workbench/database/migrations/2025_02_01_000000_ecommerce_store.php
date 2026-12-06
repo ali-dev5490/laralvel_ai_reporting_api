@@ -165,7 +165,15 @@ return new class extends Migration
             $table->id();
             $table->string('product_name');
             $table->integer('quantity');
+            $table->unsignedInteger('reorder_level')->default(10);
             $table->decimal('stock_value', 12, 2)->default(0);
+        });
+
+        Schema::create('rpt_customer_ltv', function (Blueprint $table) {
+            $table->id();
+            $table->string('customer_name');
+            $table->unsignedInteger('order_count')->default(0);
+            $table->decimal('lifetime_value', 14, 2)->default(0);
         });
 
         Schema::create('rpt_funnel', function (Blueprint $table) {
@@ -207,7 +215,7 @@ return new class extends Migration
     {
         foreach ([
             'password_reset_tokens', 'sessions', 'rpt_shipping', 'product_reviews', 'rpt_funnel',
-            'inventory_levels', 'rpt_coupons', 'rpt_refunds', 'rpt_heatmaps', 'rpt_cohorts',
+            'rpt_customer_ltv', 'inventory_levels', 'rpt_coupons', 'rpt_refunds', 'rpt_heatmaps', 'rpt_cohorts',
             'rpt_payment_mix', 'rpt_customer_mix', 'rpt_product_sales', 'payments', 'orders', 'products', 'brands',
             'categories', 'customers', 'users', 'cities', 'countries',
         ] as $table) {

@@ -7,7 +7,7 @@ namespace AliDev\AiReports\Reports;
 final class ChartSpec
 {
     public const TYPES = [
-        'table', 'line', 'multi_line', 'bar', 'stacked_bar', 'grouped_bar', 'area',
+        'table', 'line', 'multi_line', 'bar', 'stacked_bar', 'grouped_bar', 'horizontal_bar', 'area',
         'donut', 'pie', 'combo', 'kpi', 'heatmap', 'funnel',
     ];
 
@@ -34,6 +34,10 @@ final class ChartSpec
             'kpis' => array_values((array) ($spec['kpis'] ?? [])),
             'funnel_steps' => array_values((array) ($spec['funnel_steps'] ?? [])),
             'heatmap' => $spec['heatmap'] ?? null,
+            'horizontal' => (bool) ($spec['horizontal'] ?? false),
+            'dual_axis' => (bool) ($spec['dual_axis'] ?? false),
+            'inventory_critical' => (bool) ($spec['inventory_critical'] ?? false),
+            'series_metrics' => array_values((array) ($spec['series_metrics'] ?? $spec['series'] ?? [])),
         ];
     }
 }
