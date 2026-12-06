@@ -144,7 +144,10 @@ if (chartType === 'heatmap' && chart.heatmap?.mode === 'cohort') {
   } else if (chartType === 'horizontal_bar' && displayRows[0]?.customer_name) {
     labels = displayRows.map(r => r.customer_name);
   } else if (chart.rating_scale) {
-    labels = displayRows.map(r => r.rating_label || `${r.rating} ★`);
+    labels = chart.labels?.length ? chart.labels : displayRows.map(r => r.rating_label || `${r.rating}-star`);
+  }
+  if (chart.labels?.length && ['multi_line','grouped_bar','horizontal_bar','bar'].includes(chartType)) {
+    labels = chartType === 'horizontal_bar' ? [...chart.labels].reverse() : chart.labels;
   }
   let datasets = [];
   const mapType = {line:'line',multi_line:'line',area:'line',bar:'bar',stacked_bar:'bar',grouped_bar:'bar',horizontal_bar:'bar',donut:'doughnut',pie:'pie',combo:'bar',table:'bar',kpi:'line'}[chartType] || 'bar';

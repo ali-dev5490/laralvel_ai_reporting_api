@@ -38,6 +38,8 @@ final class ChartSpec
             'dual_axis' => (bool) ($spec['dual_axis'] ?? false),
             'inventory_critical' => (bool) ($spec['inventory_critical'] ?? false),
             'series_metrics' => array_values((array) ($spec['series_metrics'] ?? $spec['series'] ?? [])),
+            'labels' => array_values((array) ($spec['labels'] ?? [])),
+            'rating_scale' => (bool) ($spec['rating_scale'] ?? false),
         ];
     }
 }

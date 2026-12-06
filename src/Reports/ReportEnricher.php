@@ -65,6 +65,24 @@ final class ReportEnricher
         if ($chart['type'] === 'multi_line' && in_array('refunds', $chart['series'] ?? [], true)) {
             $chart['dual_axis'] = true;
             $rows = $this->ensureRefundSeriesMerged($rows, $graphqlData, (string) ($chart['x'] ?? 'month_label'));
+            $chart['labels'] = array_values(array_filter(array_map(
+                fn (array $row): string => (string) ($row['month_label'] ?? ''),
+                $rows
+            )));
+        }
+
+        if (($chart['type'] ?? '') === 'grouped_bar' && ($chart['inventory_critical'] ?? false)) {
+            $chart['labels'] = array_values(array_map(
+                fn (array $row): string => (string) ($row['product_name'] ?? ''),
+                $rows
+            ));
+        }
+
+        if (($chart['type'] ?? '') === 'horizontal_bar') {
+            $chart['labels'] = array_values(array_map(
+                fn (array $row): string => (string) ($row['customer_name'] ?? ''),
+                $rows
+            ));
         }
 
         $columns = $this->filterColumns($payload['columns'], $rows);
@@ -625,6 +643,7 @@ final class ReportEnricher
         $chart['x'] = 'rating_label';
         $chart['y'] = 'review_count';
         $chart['rating_scale'] = true;
+        $chart['labels'] = array_map(fn (int $s): string => $s.'-star', range(1, 5));
 
         return [$filled, $chart, $totals];
     }
