@@ -40,6 +40,10 @@ jobs:
           coverage: none
       - name: Install dependencies
         run: |
+          # Packagist currently flags all Laravel 11 releases under security advisories; allow CI to resolve L11 testbench.
+          if [ "${{ matrix.laravel }}" = "11.*" ]; then
+            composer config audit.block-insecure false
+          fi
           composer require "illuminate/contracts:${{ matrix.laravel }}" "illuminate/database:${{ matrix.laravel }}" "illuminate/support:${{ matrix.laravel }}" "illuminate/http:${{ matrix.laravel }}" "illuminate/mail:${{ matrix.laravel }}" "illuminate/bus:${{ matrix.laravel }}" "illuminate/console:${{ matrix.laravel }}" "illuminate/routing:${{ matrix.laravel }}" "illuminate/auth:${{ matrix.laravel }}" "illuminate/queue:${{ matrix.laravel }}" --no-update
           composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update
           composer update --prefer-stable --prefer-dist --no-interaction
