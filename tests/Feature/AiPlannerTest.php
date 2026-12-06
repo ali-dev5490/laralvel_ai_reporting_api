@@ -12,7 +12,7 @@ beforeEach(function () {
 });
 
 it('plans a report with fake ai driver', function () {
-    $planned = app(AiPlanner::class)->planAndValidate('Show latest ads', $this->map);
+    $planned = app(AiPlanner::class)->planAndValidate('Show latest orders', $this->map);
     expect($planned['attempts'])->toBeGreaterThanOrEqual(1);
     expect($planned['result']['data'])->not->toBeNull();
 });

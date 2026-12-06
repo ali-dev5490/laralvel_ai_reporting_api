@@ -30,6 +30,9 @@ class SchemaScanner
         $rawTables = collect($schema->getTables())
             ->pluck('name')
             ->filter(function (string $table) use ($include, $exclude, $extraBlocked): bool {
+                if (str_starts_with(strtolower($table), 'ai_report_') || strtolower($table) === 'ai_reports') {
+                    return false;
+                }
                 if ($this->protectedDataPolicy->isTableBlocked($table, $extraBlocked)) {
                     return false;
                 }

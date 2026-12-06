@@ -16,7 +16,7 @@ it('creates report via ask command and api query', function () {
     $this->artisan('ai-reports:scan --connection=testing')->assertSuccessful();
 
     $response = $this->postJson('/api/ai-reports/query', [
-        'question' => 'List ads in Karachi',
+        'question' => 'List orders in Karachi',
     ]);
 
     $response->assertOk();
@@ -26,7 +26,7 @@ it('creates report via ask command and api query', function () {
 
 it('fetches report by id and reruns', function () {
     $this->artisan('ai-reports:scan --connection=testing')->assertSuccessful();
-    $ask = $this->postJson('/api/ai-reports/query', ['question' => 'ads report']);
+    $ask = $this->postJson('/api/ai-reports/query', ['question' => 'weekly sales report']);
     $id = $ask->json('id');
 
     $this->getJson("/api/ai-reports/{$id}")->assertOk();

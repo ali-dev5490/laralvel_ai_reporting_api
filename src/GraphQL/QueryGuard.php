@@ -15,52 +15,41 @@ class QueryGuard
     public function __construct(
         private readonly ProtectedDataPolicy $protectedDataPolicy,
         private readonly RuleEngine $ruleEngine,
+        private readonly QueryFieldExtractor $fieldExtractor,
     ) {}
 
     public function assertQueryAllowed(string $query, SchemaMap $map, mixed $user = null): void
     {
-        $tables = $this->extractFieldNames($query);
+        if ($this->fieldExtractor->isIntrospectionQuery($query)) {
+            Log::warning('ai-reports: blocked GraphQL introspection query');
+            throw new \RuntimeException('GraphQL introspection is disabled.');
+        }
+
+        $tables = $this->fieldExtractor->fieldNames($query);
         $extraBlocked = config('ai-reports.protected_data.additional_blocked_tables', []);
         $extraBlockedCols = config('ai-reports.protected_data.additional_blocked_columns', []);
 
         foreach ($tables as $table) {
+            if (in_array($table, ['Query', 'query', '__schema', '__type'], true)) {
+                continue;
+            }
+
             $snake = Str::snake($table);
-            if ($this->protectedDataPolicy->isTableBlocked($snake, $extraBlocked)) {
+            if ($this->protectedDataPolicy->isTableBlocked($snake, $extraBlocked)
+                || $this->protectedDataPolicy->isTableBlocked($table, $extraBlocked)) {
                 Log::warning('ai-reports: blocked GraphQL access to protected table', ['table' => $snake]);
                 throw new \RuntimeException("Access to protected table [{$snake}] is forbidden.");
             }
 
-            if (! $map->getTable($snake) && ! $map->getTable($table)) {
-                continue;
+            if ($map->getTable($snake) || $map->getTable($table)) {
+                $this->ruleEngine->assertTableAllowed($snake, $user);
             }
 
-            $this->ruleEngine->assertTableAllowed($snake, $user);
-        }
-
-        foreach ($this->extractColumnReferences($query) as $ref) {
-            if ($this->protectedDataPolicy->isColumnBlocked($ref, $extraBlockedCols)) {
-                Log::warning('ai-reports: blocked GraphQL access to protected column', ['column' => $ref]);
-                throw new \RuntimeException("Access to protected column [{$ref}] is forbidden.");
+            if ($this->protectedDataPolicy->isColumnBlocked($snake, $extraBlockedCols)
+                || $this->protectedDataPolicy->isColumnBlocked($table, $extraBlockedCols)) {
+                Log::warning('ai-reports: blocked GraphQL selection of protected column', ['column' => $table]);
+                throw new \RuntimeException("Access to protected column [{$table}] is forbidden.");
             }
-            $this->ruleEngine->assertColumnAllowed($ref, $user);
         }
-    }
-
-    /** @return list<string> */
-    private function extractFieldNames(string $query): array
-    {
-        preg_match_all('/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*(?:\(|{)/', $query, $matches);
-
-        return array_unique($matches[1] ?? []);
-    }
-
-    /** @return list<string> */
-    private function extractColumnReferences(string $query): array
-    {
-        preg_match_all('/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*:/', $query, $matches);
-        $cols = $matches[1] ?? [];
-        preg_match_all('/\b(where|orderBy|groupBy)\b/i', $query, $reserved);
-
-        return array_values(array_diff(array_unique($cols), $reserved[1] ?? []));
     }
 }

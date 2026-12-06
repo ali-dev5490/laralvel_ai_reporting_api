@@ -14,6 +14,7 @@ use AliDev\AiReports\Contracts\AiDriverInterface;
 use AliDev\AiReports\Core\ProtectedDataPolicy;
 use AliDev\AiReports\Exports\ReportExporter;
 use AliDev\AiReports\GraphQL\GraphQlExecutor;
+use AliDev\AiReports\GraphQL\QueryFieldExtractor;
 use AliDev\AiReports\GraphQL\SchemaBuilder;
 use AliDev\AiReports\Rules\RuleEngine;
 use AliDev\AiReports\Schema\SchemaMapRepository;
@@ -35,6 +36,7 @@ class AiReportsServiceProvider extends ServiceProvider
         $this->app->singleton(ProtectedDataPolicy::class);
         $this->app->singleton(SchemaScanner::class);
         $this->app->singleton(SchemaMapRepository::class);
+        $this->app->singleton(QueryFieldExtractor::class);
         $this->app->singleton(SchemaBuilder::class);
         $this->app->singleton(GraphQlExecutor::class);
         $this->app->singleton(RuleEngine::class);

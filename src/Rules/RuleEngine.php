@@ -127,6 +127,39 @@ class RuleEngine
         return $value;
     }
 
+    public function assertTimeWindow(mixed $user = null): void
+    {
+        foreach ($this->rules() as $rule) {
+            if ($rule->type !== 'time_window') {
+                continue;
+            }
+            if (! $this->ruleAppliesToUser($rule, $user)) {
+                continue;
+            }
+            $payload = json_decode($rule->payload ?? '{}', true);
+            if (! is_array($payload)) {
+                continue;
+            }
+            $tz = $payload['timezone'] ?? config('app.timezone');
+            $now = now()->timezone($tz);
+            $start = $payload['start'] ?? '00:00';
+            $end = $payload['end'] ?? '23:59';
+            $time = $now->format('H:i');
+            if ($time < $start || $time > $end) {
+                throw new \RuntimeException('Access outside allowed time window.');
+            }
+        }
+    }
+
+    public function assertApiAccess(mixed $user = null): void
+    {
+        foreach ($this->rules() as $rule) {
+            if ($rule->type === 'deny_api_access' && $this->ruleAppliesToUser($rule, $user)) {
+                throw new \RuntimeException('API access denied for your role.');
+            }
+        }
+    }
+
     public function validateRulePayload(string $type, string $target, ?string $payload): void
     {
         $this->protectedDataPolicy->assertNotUnblockingProtected($type, $target, $payload);

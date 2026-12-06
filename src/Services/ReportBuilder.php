@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AliDev\AiReports\Services;
 
 use AliDev\AiReports\Core\ProtectedDataPolicy;
+use AliDev\AiReports\Reports\ChartSpec;
 use AliDev\AiReports\Rules\RuleEngine;
 use Illuminate\Support\Str;
 
@@ -25,6 +26,7 @@ class ReportBuilder
         $spec = (array) ($plan['report_spec'] ?? []);
         $data = $graphqlResult['data'] ?? [];
         $rows = $this->flattenGraphqlData($data);
+        $rows = $this->normalizeAggregateRows($rows);
         $rows = $this->protectedDataPolicy->filterOutputRows($rows);
 
         foreach ($rows as $i => $row) {
@@ -34,6 +36,13 @@ class ReportBuilder
         }
 
         $columns = $this->inferColumns($rows, $spec);
+        $chart = ChartSpec::normalize($spec);
+        $totals = ['row_count' => count($rows)];
+        foreach ($chart['metrics'] as $metric) {
+            if (is_string($metric) && $metric !== '' && $rows !== []) {
+                $totals[$metric] = array_sum(array_map(fn ($r) => (float) ($r[$metric] ?? 0), $rows));
+            }
+        }
 
         return [
             'question' => $question,
@@ -41,12 +50,8 @@ class ReportBuilder
             'summary' => $plan['summary'] ?? null,
             'columns' => $columns,
             'rows' => $rows,
-            'totals' => ['row_count' => count($rows)],
-            'chart' => [
-                'type' => $spec['chart_type'] ?? 'table',
-                'dimensions' => $spec['dimensions'] ?? [],
-                'metrics' => $spec['metrics'] ?? [],
-            ],
+            'totals' => $totals,
+            'chart' => $chart,
             'meta' => [
                 'graphql' => [
                     'query' => $plan['graphql_query'] ?? null,
@@ -75,6 +80,31 @@ class ReportBuilder
         }
 
         return [];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function normalizeAggregateRows(array $rows): array
+    {
+        $out = [];
+        foreach ($rows as $row) {
+            if (isset($row['group'], $row['metrics'])) {
+                $group = json_decode((string) $row['group'], true);
+                $metrics = json_decode((string) $row['metrics'], true);
+                $flat = array_merge(is_array($group) ? $group : [], is_array($metrics) ? $metrics : []);
+                if (isset($flat['value']) && ! isset($flat['revenue'])) {
+                    $flat['revenue'] = $flat['value'];
+                }
+                $out[] = $flat;
+
+                continue;
+            }
+            $out[] = $row;
+        }
+
+        return $out;
     }
 
     /**

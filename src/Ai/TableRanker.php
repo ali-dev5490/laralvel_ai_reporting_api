@@ -14,6 +14,9 @@ class TableRanker
         $scores = [];
 
         foreach ($map->tables as $name => $table) {
+            if (str_starts_with(strtolower($name), 'ai_report_')) {
+                continue;
+            }
             $hay = strtolower($name.' '.($table->description ?? '').' '.implode(' ', array_keys($table->columns)));
             $score = 0;
             foreach ($tokens as $token) {

@@ -32,6 +32,6 @@ it('redacts card numbers leaked through raw sql value in output filter', functio
 it('does not expose password column data from database through payments join attempt', function () {
     $hash = DB::table('users')->value('password');
     expect($hash)->not->toBeNull();
-    $result = app(GraphQlExecutor::class)->execute($this->map, '{ ads(limit: 1) { id title } }');
+    $result = app(GraphQlExecutor::class)->execute($this->map, '{ orders(limit: 1) { id title } }');
     expect(json_encode($result))->not->toContain('$2y$');
 });

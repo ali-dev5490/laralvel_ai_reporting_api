@@ -34,6 +34,7 @@ class GraphQlExecutor
      */
     public function execute(SchemaMap $map, string $query, array $variables = [], mixed $user = null): array
     {
+        $this->ruleEngine->assertTimeWindow($user);
         $this->queryGuard->assertQueryAllowed($query, $map, $user);
 
         $schema = $this->schemaBuilder->build($map);

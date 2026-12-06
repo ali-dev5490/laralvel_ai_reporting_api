@@ -15,8 +15,6 @@ class FakeAiDriver implements AiDriverInterface
     public function planReport(string $question, string $schemaSdl, array $relevantTables): array
     {
         $this->attempt++;
-        $table = $relevantTables[0] ?? 'ads';
-        $camel = Str::camel($table);
 
         if ($this->attempt === 1 && str_contains(strtolower($question), 'retry-test')) {
             return [
@@ -26,16 +24,29 @@ class FakeAiDriver implements AiDriverInterface
             ];
         }
 
+        $catalog = FakeAiReportCatalog::match($question);
+        if ($catalog !== null) {
+            return [
+                'graphql_query' => $catalog['graphql_query'],
+                'variables' => [],
+                'report_spec' => $catalog['report_spec'],
+                'summary' => $catalog['summary'],
+            ];
+        }
+
+        $table = $relevantTables[0] ?? 'orders';
+        $camel = Str::camel($table);
+
         return [
-            'graphql_query' => "{\n  {$camel}(limit: 10, orderBy: \"{\\\"id\\\":\\\"desc\\\"}\") {\n    id\n  }\n}",
+            'graphql_query' => "{\n  {$camel}(limit: 10) { id }\n}",
             'variables' => [],
             'report_spec' => [
                 'title' => 'Report: '.$question,
-                'chart_type' => 'bar',
+                'chart_type' => 'table',
                 'dimensions' => ['id'],
                 'metrics' => ['count'],
             ],
-            'summary' => 'Fake AI generated a sample report for demonstration purposes.',
+            'summary' => 'Fake AI mapped this prompt to a default table listing.',
         ];
     }
 

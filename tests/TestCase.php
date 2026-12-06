@@ -42,6 +42,7 @@ abstract class TestCase extends Orchestra
             'prefix' => '',
         ]);
 
+        $app['config']->set('cache.default', 'array');
         $app['config']->set('ai-reports.ai.driver', 'fake');
         $app['config']->set('ai-reports.routes.middleware', ['api']);
     }

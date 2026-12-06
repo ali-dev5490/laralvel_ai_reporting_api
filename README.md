@@ -9,7 +9,7 @@
 
 Built by **Muhammad JABIR** ([Laravel/Vue freelancer on Upwork](https://www.upwork.com/)) as a portfolio-quality open-source package.
 
-![Ask a question report screen](docs/screenshots/01-ask-report.png)
+![E-commerce sales overview (natural-language prompt → GraphQL → KPIs & charts)](docs/screenshots/10-sales-overview@2x.png)
 
 ## Features
 
@@ -27,13 +27,29 @@ Built by **Muhammad JABIR** ([Laravel/Vue freelancer on Upwork](https://www.upwo
 
 ## Screenshots
 
-| Ask & chart | Schema explorer | Admin rules |
-|---|---|---|
-| ![Ask](docs/screenshots/01-ask-report.png) | ![Schema](docs/screenshots/02-schema-explorer.png) | ![Rules](docs/screenshots/03-admin-rules.png) |
+Portfolio cover (1600×900 @2x):
 
-| Schedules | Protected data | Scheduled email |
+![Portfolio cover collage](docs/screenshots/00-portfolio-cover@2x.png)
+
+### E-commerce analytics demo (Workbench + fake AI)
+
+Each report screen shows the **user’s natural-language prompt** and is generated through the real package pipeline (`AiReportService::ask` → `FakeAiDriver` catalog → GraphQL → `ReportBuilder` / `ChartSpec`).
+
+| Sales overview (light) | Sales overview (dark) | Daily revenue |
 |---|---|---|
-| ![Schedules](docs/screenshots/04-schedules.png) | ![Security](docs/screenshots/05-protected-data.png) | ![Email](docs/screenshots/06-scheduled-email.png) |
+| ![Sales overview](docs/screenshots/10-sales-overview@2x.png) | ![Dark dashboard](docs/screenshots/09-dark-hero@2x.png) | ![Daily revenue](docs/screenshots/11-daily-revenue@2x.png) |
+
+| YoY revenue | Category share (donut) | Order heatmap |
+|---|---|---|
+| ![YoY](docs/screenshots/14-yoy-revenue@2x.png) | ![Categories](docs/screenshots/16-category-share@2x.png) | ![Heatmap](docs/screenshots/23-order-heatmap@2x.png) |
+
+| Checkout funnel | Cohort retention | Annual digest |
+|---|---|---|
+| ![Funnel](docs/screenshots/28-checkout-funnel@2x.png) | ![Cohorts](docs/screenshots/21-cohort-retention@2x.png) | ![Annual](docs/screenshots/31-annual-report@2x.png) |
+
+**Full gallery** (`docs/screenshots/`, 1440×900 @1x and @2x): `10`–`32` standard store reports (revenue trends, products/categories/brands, regions, customers/LTV/cohorts, orders/payments/refunds/coupons, inventory, reviews, shipping, weekly digest), plus `02` schema explorer, `03` admin rules, `04` schedules, `05` protected-data policy, `06` scheduled email mockup, `07` Pest terminal, `09` dark hero, `00` Upwork cover.
+
+Legacy static HTML remains under [`demo/public`](demo/public); the portfolio screenshots use the **Orchestra Workbench** app in [`workbench/`](workbench/).
 
 ## Installation
 
@@ -62,7 +78,7 @@ Key options live in `config/ai-reports.php`:
 
 ```bash
 php artisan ai-reports:scan
-php artisan ai-reports:ask "Top ads by city last 30 days" --json
+php artisan ai-reports:ask "Top products by revenue last 30 days" --json
 php artisan ai-reports:send-scheduled
 ```
 
@@ -83,7 +99,7 @@ POST /graphql/ai-reports
 ```php
 use AliDev\AiReports\Facades\AiReports;
 
-$result = AiReports::ask('Active ads in Karachi');
+$result = AiReports::ask('Orders by city last 30 days');
 ```
 
 ## Security model
@@ -100,11 +116,29 @@ Create schedules via `POST /api/ai-reports/schedules` (frequency `daily|weekly|m
 
 ## Demo
 
-Static UI demo (fake AI) lives in [`demo/public`](demo/public):
+**E-commerce Workbench** (~18 months of seeded orders, customers, products, payments with redacted card fields, refunds, coupons, inventory, reviews, funnel/heatmap aggregates):
 
 ```bash
-php -S 127.0.0.1:8080 -t demo/public
+touch workbench/database/demo.sqlite
+APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=$PWD/workbench/database/demo.sqlite \
+  php vendor/bin/testbench migrate:fresh --seed --seeder='Workbench\Database\Seeders\DatabaseSeeder'
+
+APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=$PWD/workbench/database/demo.sqlite \
+  php vendor/bin/testbench ai-reports:scan
+
+APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=$PWD/workbench/database/demo.sqlite \
+  php vendor/bin/testbench serve
+# http://127.0.0.1:8000/reports/sales-overview
 ```
+
+Regenerate portfolio screenshots (requires Node + Playwright):
+
+```bash
+node scripts/capture-terminal-shot.mjs
+node scripts/capture-screenshots.mjs
+```
+
+Legacy static UI: [`demo/public`](demo/public) (`php -S 127.0.0.1:8080 -t demo/public`).
 
 ## Testing
 
@@ -114,7 +148,7 @@ composer analyse
 composer format
 ```
 
-The suite uses Orchestra Testbench + Pest (SQLite by default; MySQL/Postgres smoke in CI).
+**Current suite:** 118 tests, 179 assertions (2 skipped introspection jobs when DB env vars are unset). Uses Orchestra Testbench + Pest (SQLite in-memory); MySQL/PostgreSQL introspection smoke in CI.
 
 ## Roadmap
 

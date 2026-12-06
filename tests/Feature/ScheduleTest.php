@@ -46,7 +46,7 @@ it('dispatches due schedules command', function () {
         'uuid' => (string) Str::uuid(),
         'question' => 'q',
         'title' => 't',
-        'graphql_query' => '{ ads(limit: 1) { id } }',
+        'graphql_query' => '{ orders(limit: 1) { id } }',
         'graphql_variables' => [],
         'rows' => [],
     ]);

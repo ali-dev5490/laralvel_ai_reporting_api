@@ -13,7 +13,7 @@ beforeEach(function () {
 it('scans sqlite schema and excludes protected tables and columns', function () {
     $map = app(SchemaScanner::class)->scan('testing');
 
-    expect($map->tables)->toHaveKeys(['users', 'ads', 'payments', 'cities', 'categories']);
+    expect($map->tables)->toHaveKeys(['users', 'orders', 'payments', 'cities', 'categories']);
     expect($map->tables)->not->toHaveKey('sessions');
     expect($map->tables)->not->toHaveKey('password_reset_tokens');
     expect($map->tables['users']->columns)->not->toHaveKey('password');
@@ -25,5 +25,5 @@ it('caches schema map via ai-reports:scan command', function () {
     $this->artisan('ai-reports:scan --connection=testing')->assertSuccessful();
     $cached = app(SchemaMapRepository::class)->get('testing');
     expect($cached)->not->toBeNull();
-    expect($cached->tables)->toHaveKey('ads');
+    expect($cached->tables)->toHaveKey('orders');
 });
