@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><script src="https://cdn.tailwindcss.com"></script><title>Protected Data</title></head>
+<body class="bg-slate-50 p-8"><h1 class="text-2xl font-bold mb-4">Protected Data Redaction</h1>
+<div class="grid md:grid-cols-2 gap-4 text-sm"><div class="bg-white border rounded-2xl p-4"><h2 class="font-semibold mb-2">Raw DB</h2><code>card_number: 4111111111111111</code></div>
+<div class="bg-white border rounded-2xl p-4"><h2 class="font-semibold mb-2">Report output</h2><code class="text-rose-600">[REDACTED:CARD]</code></div></div>
+<p class="mt-4 text-slate-600">Enforced at schema scan, query guard, and output filter. Sessions, tokens, oauth_* tables never exposed.</p></body></html>

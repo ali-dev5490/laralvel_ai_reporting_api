@@ -1,0 +1,14 @@
+/vendor/
+/build/
+/.phpunit.cache/
+/.phpstan/
+composer.phar
+.idea/
+.vscode/
+node_modules/
+docs/screenshots/_terminal.html
+docs/screenshots/_cover.html
+package-lock.json
+/storage/
+workbench/database/demo.sqlite
+.env

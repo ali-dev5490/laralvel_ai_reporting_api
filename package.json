@@ -1,0 +1,24 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "description": "[![Tests](https://github.com/alidev5490/laralvel_ai_reporting_api/actions/workflows/tests.yml/badge.svg)](https://github.com/alidev5490/laralvel_ai_reporting_api/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![PHP Version](https://img.shields.io/badge/php-%5E8.2-8892BF)](composer.json) [![Laravel Version](https://img.shields.io/badge/laravel-11%20%7C%2012-ff2d20)](composer.json)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ali-dev5490/laralvel_ai_reporting_api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ali-dev5490/laralvel_ai_reporting_api/issues"
+  },
+  "homepage": "https://github.com/ali-dev5490/laralvel_ai_reporting_api#readme"
+}

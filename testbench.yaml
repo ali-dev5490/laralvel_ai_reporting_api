@@ -1,0 +1,10 @@
+providers:
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+migrations:
+  - workbench/database/migrations
+
+seeders: false
+
+workbench:
+  install: true

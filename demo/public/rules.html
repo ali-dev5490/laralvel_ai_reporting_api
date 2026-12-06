@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><script src="https://cdn.tailwindcss.com"></script><title>Admin Rules</title></head>
+<body class="bg-slate-50 p-8"><h1 class="text-2xl font-bold mb-4">Admin Rules (deny-only)</h1>
+<table class="w-full bg-white rounded-2xl border text-sm"><thead class="bg-slate-100 text-left"><tr><th class="p-3">Type</th><th>Target</th><th>Role</th><th>Status</th></tr></thead>
+<tbody><tr class="border-t"><td class="p-3">block_table</td><td>payments</td><td>—</td><td>Active</td></tr>
+<tr class="border-t"><td class="p-3">mask_column</td><td>users.phone</td><td>viewer</td><td>Active</td></tr>
+<tr class="border-t"><td class="p-3">row_scope</td><td>ads.country = pk</td><td>viewer</td><td>Active</td></tr></tbody></table>
+<p class="text-sm text-slate-500 mt-3">Allow/unblock rules are rejected · Core protected policy is locked</p></body></html>
