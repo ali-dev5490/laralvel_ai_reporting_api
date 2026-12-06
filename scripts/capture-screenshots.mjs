@@ -13,6 +13,8 @@ const demoEnv = {
   APP_ENV: 'local',
   DB_CONNECTION: 'sqlite',
   DB_DATABASE: demoDb,
+  CACHE_STORE: 'array',
+  CACHE_DRIVER: 'array',
 };
 const tb = (args) =>
   execSync(`php vendor/bin/testbench ${args}`, { cwd: root, stdio: 'inherit', env: demoEnv });
@@ -62,14 +64,24 @@ const pages = [
 ];
 
 const browser = await chromium.launch();
+const isReport = (file) => /^1\d-/.test(file) || /^2\d-/.test(file) || /^3[0-2]-/.test(file);
 for (const [file, route] of pages) {
-  for (const scale of file.includes('@2x') ? [2] : [1, 2]) {
-    const name = scale === 2 && !file.includes('@2x') ? file.replace('.png', '@2x.png') : file;
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: scale });
-    await page.goto(`http://127.0.0.1:8791${route}`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, name) });
-    await page.close();
+  const themes = isReport(file) ? ['light', 'dark'] : ['light'];
+  for (const theme of themes) {
+    const themeSuffix = theme === 'dark' ? '-dark' : '';
+    const url =
+      theme === 'dark'
+        ? `http://127.0.0.1:8791${route}${route.includes('?') ? '&' : '?'}theme=dark`
+        : `http://127.0.0.1:8791${route}`;
+    for (const scale of file.includes('@2x') ? [2] : [1, 2]) {
+      const base = file.replace('.png', `${themeSuffix}.png`);
+      const name = scale === 2 && !base.includes('@2x') ? base.replace('.png', '@2x.png') : base;
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: scale });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(outDir, name) });
+      await page.close();
+    }
   }
 }
 

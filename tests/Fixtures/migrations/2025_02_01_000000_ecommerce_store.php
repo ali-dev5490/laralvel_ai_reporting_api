@@ -75,6 +75,7 @@ return new class extends Migration
             $table->string('placed_on')->nullable();
             $table->string('week_label')->nullable();
             $table->string('month_label')->nullable();
+            $table->string('month_key')->nullable();
             $table->string('year_label')->nullable();
             $table->string('weekday')->nullable();
             $table->string('hour_bucket')->nullable();
@@ -97,6 +98,12 @@ return new class extends Migration
             $table->string('category_name');
             $table->string('brand_name');
             $table->decimal('line_total', 12, 2);
+        });
+
+        Schema::create('rpt_payment_mix', function (Blueprint $table) {
+            $table->id();
+            $table->string('method');
+            $table->unsignedInteger('count')->default(0);
         });
 
         Schema::create('rpt_customer_mix', function (Blueprint $table) {
@@ -174,7 +181,7 @@ return new class extends Migration
         foreach ([
             'password_reset_tokens', 'sessions', 'rpt_shipping', 'product_reviews', 'rpt_funnel',
             'inventory_levels', 'rpt_coupons', 'rpt_refunds', 'rpt_heatmaps', 'rpt_cohorts',
-            'rpt_customer_mix', 'rpt_product_sales', 'payments', 'orders', 'products', 'brands',
+            'rpt_payment_mix', 'rpt_customer_mix', 'rpt_product_sales', 'payments', 'orders', 'products', 'brands',
             'categories', 'customers', 'users', 'cities', 'countries',
         ] as $table) {
             Schema::dropIfExists($table);

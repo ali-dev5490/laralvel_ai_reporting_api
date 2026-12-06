@@ -6,6 +6,7 @@ namespace AliDev\AiReports\Services;
 
 use AliDev\AiReports\Core\ProtectedDataPolicy;
 use AliDev\AiReports\Reports\ChartSpec;
+use AliDev\AiReports\Reports\ReportEnricher;
 use AliDev\AiReports\Rules\RuleEngine;
 use Illuminate\Support\Str;
 
@@ -14,6 +15,7 @@ class ReportBuilder
     public function __construct(
         private readonly ProtectedDataPolicy $protectedDataPolicy,
         private readonly RuleEngine $ruleEngine,
+        private readonly ReportEnricher $reportEnricher,
     ) {}
 
     /**
@@ -24,8 +26,11 @@ class ReportBuilder
     public function build(string $question, array $plan, ?array $graphqlResult, float $durationMs): array
     {
         $spec = (array) ($plan['report_spec'] ?? []);
-        $data = $graphqlResult['data'] ?? [];
-        $rows = $this->flattenGraphqlData($data);
+        $data = is_array($graphqlResult['data'] ?? null) ? $graphqlResult['data'] : [];
+        $rows = $this->reportEnricher->extractPrimaryRows($data, $spec);
+        if ($rows === []) {
+            $rows = $this->flattenGraphqlData($data);
+        }
         $rows = $this->normalizeAggregateRows($rows);
         $rows = $this->protectedDataPolicy->filterOutputRows($rows);
 
@@ -44,7 +49,7 @@ class ReportBuilder
             }
         }
 
-        return [
+        $payload = [
             'question' => $question,
             'title' => (string) ($spec['title'] ?? 'AI Report'),
             'summary' => $plan['summary'] ?? null,
@@ -61,6 +66,8 @@ class ReportBuilder
                 'row_count' => count($rows),
             ],
         ];
+
+        return $this->reportEnricher->enrich($payload, $spec, $data);
     }
 
     /** @param  array<string, mixed>  $data @return list<array<string, mixed>> */
