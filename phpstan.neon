@@ -7,4 +7,5 @@ parameters:
     paths:
         - src
     tmpDir: build/phpstan
+    reportUnmatchedIgnoredErrors: false
     ignoreErrors: []

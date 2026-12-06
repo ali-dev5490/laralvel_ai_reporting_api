@@ -175,24 +175,6 @@ parameters:
 			path: src/Scheduling/Mail/ScheduledReportMail.php
 
 		-
-			message: '#^Offset ''nullable'' on array\{name\: string, type\: string, type_name\: string, nullable\: bool, default\: mixed, auto_increment\: bool, comment\: string\|null, generation\: array\{type\: string, expression\: string\|null\}\|null\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: src/Schema/SchemaScanner.php
-
-		-
-			message: '#^Offset ''type'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: src/Schema/SchemaScanner.php
-
-		-
-			message: '#^Offset ''type_name'' on array\{name\: string, type\: string, type_name\: string, nullable\: bool, default\: mixed, auto_increment\: bool, comment\: string\|null, generation\: array\{type\: string, expression\: string\|null\}\|null\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: src/Schema/SchemaScanner.php
-
-		-
 			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$chart_type\.$#'
 			identifier: property.notFound
 			count: 1
