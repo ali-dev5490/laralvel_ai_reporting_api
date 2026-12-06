@@ -1,0 +1,313 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Offset ''graphql_query'' on array\{graphql_query\: string, variables\: array\<string, mixed\>, report_spec\: array\<string, mixed\>, summary\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Ai/AiPlanner.php
+
+		-
+			message: '#^Offset ''variables'' on array\{graphql_query\: string, variables\: array\<string, mixed\>, report_spec\: array\<string, mixed\>, summary\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Ai/AiPlanner.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$columns\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Exports/ReportExcelExport.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$rows\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Exports/ReportExcelExport.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$columns\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Exports/ReportExporter.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$rows\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Exports/ReportExporter.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Exports/ReportExporter.php
+
+		-
+			message: '#^Offset 1 on array\{list\<string\>, list\<non\-falsy\-string\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 3
+			path: src/GraphQL/QueryGuard.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportRule\:\:\$payload\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/AdminRuleController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Controllers/QueryController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$chart_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$columns\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$meta\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$question\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$rows\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$summary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$totals\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/ReportController.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportRule\:\:\$except_role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Rules/RuleEngine.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportRule\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Rules/RuleEngine.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportRule\:\:\$target\.$#'
+			identifier: property.notFound
+			count: 5
+			path: src/Rules/RuleEngine.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportRule\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 5
+			path: src/Rules/RuleEngine.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$format\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$only_if_changed\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$recipients\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$skip_if_empty\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$checksum\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Parameter \#1 \$report of class AliDev\\AiReports\\Scheduling\\Mail\\ScheduledReportMail constructor expects AliDev\\AiReports\\Models\\AiReport, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Parameter \#1 \$report of method AliDev\\AiReports\\Services\\AiReportService\:\:export\(\) expects AliDev\\AiReports\\Models\\AiReport, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Parameter \#1 \$report of method AliDev\\AiReports\\Services\\AiReportService\:\:rerun\(\) expects AliDev\\AiReports\\Models\\AiReport, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Scheduling/Jobs/SendScheduledReport.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Scheduling/Mail/ScheduledReportMail.php
+
+		-
+			message: '#^Parameter \$markdown of class Illuminate\\Mail\\Mailables\\Content constructor expects view\-string\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Scheduling/Mail/ScheduledReportMail.php
+
+		-
+			message: '#^Offset ''nullable'' on array\{name\: string, type\: string, type_name\: string, nullable\: bool, default\: mixed, auto_increment\: bool, comment\: string\|null, generation\: array\{type\: string, expression\: string\|null\}\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Schema/SchemaScanner.php
+
+		-
+			message: '#^Offset ''type'' on \*NEVER\* on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Schema/SchemaScanner.php
+
+		-
+			message: '#^Offset ''type_name'' on array\{name\: string, type\: string, type_name\: string, nullable\: bool, default\: mixed, auto_increment\: bool, comment\: string\|null, generation\: array\{type\: string, expression\: string\|null\}\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Schema/SchemaScanner.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$chart_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/AiReportService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$graphql_query\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/AiReportService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$graphql_variables\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/AiReportService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$question\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/AiReportService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$summary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/AiReportService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReport\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/AiReportService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$day_of_month\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/ScheduleService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$day_of_week\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/ScheduleService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$frequency\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Services/ScheduleService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$last_day_of_month\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/ScheduleService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$time\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/ScheduleService.php
+
+		-
+			message: '#^Access to an undefined property AliDev\\AiReports\\Models\\AiReportSchedule\:\:\$timezone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/ScheduleService.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Services/ScheduleService.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$data$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Services/ScheduleService.php

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laravel AI Reports — Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+    .card { @apply bg-white rounded-2xl shadow-sm border border-slate-200; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white grid place-items-center font-bold">AI</div>
+        <div>
+          <h1 class="text-lg font-semibold">Laravel AI Reports</h1>
+          <p class="text-sm text-slate-500">Classifieds analytics demo · Fake AI driver</p>
+        </div>
+      </div>
+      <nav class="flex gap-2 text-sm">
+        <a href="index.html" class="px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-medium">Ask</a>
+        <a href="schema.html" class="px-3 py-2 rounded-lg hover:bg-slate-100">Schema</a>
+        <a href="rules.html" class="px-3 py-2 rounded-lg hover:bg-slate-100">Rules</a>
+        <a href="schedules.html" class="px-3 py-2 rounded-lg hover:bg-slate-100">Schedules</a>
+        <a href="security.html" class="px-3 py-2 rounded-lg hover:bg-slate-100">Security</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-6">
+    <section class="card p-6">
+      <label class="text-sm font-medium text-slate-700">Ask a question</label>
+      <div class="mt-2 flex gap-3">
+        <input class="flex-1 rounded-xl border border-slate-300 px-4 py-3" value="Show active ads in Karachi with average price" />
+        <button class="rounded-xl bg-indigo-600 text-white px-5 py-3 font-medium">Generate report</button>
+      </div>
+      <p class="text-xs text-slate-500 mt-2">Powered by <code>ai-reports:ask</code> · GraphQL validated · Protected columns excluded</p>
+    </section>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+      <section class="card p-6 lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-semibold text-lg">Active ads in Karachi</h2>
+          <span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-1 rounded-full">bar chart</span>
+        </div>
+        <canvas id="chart" height="120"></canvas>
+        <table class="w-full mt-6 text-sm">
+          <thead class="text-left text-slate-500 border-b">
+            <tr><th class="py-2">Title</th><th>City</th><th>Price (PKR)</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr class="border-b"><td class="py-2">Toyota Corolla 2018</td><td>Karachi</td><td>2,500,000</td><td>active</td></tr>
+            <tr class="border-b"><td class="py-2">Honda Civic 2019</td><td>Karachi</td><td>3,100,000</td><td>active</td></tr>
+            <tr><td class="py-2">Suzuki Alto 2020</td><td>Karachi</td><td>1,450,000</td><td>active</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="card p-6 space-y-4">
+        <h3 class="font-semibold">AI Summary</h3>
+        <p class="text-sm text-slate-600">Karachi accounts for the majority of active vehicle listings. Prices cluster around 1.4M–3.1M PKR with consistent demand in the Vehicles category.</p>
+        <div>
+          <h4 class="text-sm font-medium mb-2">Generated GraphQL</h4>
+          <pre class="text-xs bg-slate-900 text-slate-100 rounded-xl p-4 overflow-auto">{
+  ads(limit: 10, where: "{\"status\":\"active\"}") {
+    id
+    title
+    price
+    city { name }
+  }
+}</pre>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    new Chart(document.getElementById('chart'), {
+      type: 'bar',
+      data: {
+        labels: ['Corolla', 'Civic', 'Alto'],
+        datasets: [{ label: 'Price (M PKR)', data: [2.5, 3.1, 1.45], backgroundColor: '#4f46e5' }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+  </script>
+</body>
+</html>

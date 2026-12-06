@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Schema Explorer</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-slate-50"><div class="max-w-6xl mx-auto p-8"><h1 class="text-2xl font-bold mb-6">Schema & Relationships</h1>
+<div class="grid md:grid-cols-2 gap-6">
+<div class="bg-white border rounded-2xl p-5"><h2 class="font-semibold mb-3">ads</h2><ul class="text-sm space-y-1 text-slate-600"><li>belongs_to user, city, category</li><li>has_many payments</li><li>columns: title, price, status, created_at</li></ul></div>
+<div class="bg-white border rounded-2xl p-5"><h2 class="font-semibold mb-3">payments</h2><ul class="text-sm space-y-1 text-slate-600"><li>belongs_to ad</li><li class="text-rose-600">card_number, cvv excluded from GraphQL + AI</li></ul></div>
+</div>
+<pre class="mt-6 bg-slate-900 text-green-200 text-xs p-4 rounded-2xl overflow-auto">type Ad { id title price user { name } city { name } payments { amount } }</pre>
+</div></body></html>
